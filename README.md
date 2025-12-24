@@ -88,10 +88,6 @@ This application helps users manage daily tasks efficiently with support for **C
 
 ---
 
-## 📸 Screenshot (Optional)
-*(Add a screenshot of your app here)*
-
----
 
 ## 👩‍💻 Author
 
