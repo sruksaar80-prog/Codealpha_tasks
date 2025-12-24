@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+
+    <!-- CSS -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            width: 350px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #eee;
+            margin-bottom: 8px;
+            border-radius: 4px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions button {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 To-Do List</h2>
+
+    <form id="taskForm">
+        <input type="text" id="taskInput" placeholder="Enter your task" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <ul id="taskList"></ul>
+</div>
+
+<!-- JavaScript -->
+<script>
+    let taskForm = document.getElementById("taskForm");
+    let taskInput = document.getElementById("taskInput");
+    let taskList = document.getElementById("taskList");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    displayTasks();
+
+    // Add Task
+    taskForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let task = {
+            id: Date.now(),
+            text: taskInput.value,
+            completed: false
+        };
+
+        tasks.push(task);
+        saveTasks();
+        displayTasks();
+        taskInput.value = "";
+    });
+
+    // Display Tasks
+    function displayTasks() {
+        taskList.innerHTML = "";
+
+        tasks.forEach(task => {
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+                <span class="${task.completed ? 'completed' : ''}">
+                    ${task.text}
+                </span>
+                <div class="actions">
+                    <button onclick="toggleTask(${task.id})">✔</button>
+                    <button onclick="editTask(${task.id})">✏</button>
+                    <button onclick="deleteTask(${task.id})">❌</button>
+                </div>
+            `;
+
+            taskList.appendChild(li);
+        });
+    }
+
+    // Toggle Complete
+    function toggleTask(id) {
+        tasks = tasks.map(task =>
+            task.id === id ? { ...task, completed: !task.completed } : task
+        );
+        saveTasks();
+        displayTasks();
+    }
+
+    // Edit Task
+    function editTask(id) {
+        let task = tasks.find(task => task.id === id);
+        let newText = prompt("Edit task:", task.text);
+
+        if (newText !== null) {
+            task.text = newText;
+            saveTasks();
+            displayTasks();
+        }
+    }
+
+    // Delete Task
+    function deleteTask(id) {
+        tasks = tasks.filter(task => task.id !== id);
+        saveTasks();
+        displayTasks();
+    }
+
+    // Save to Local Storage
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+</script>
+
+</body>
+</html>
